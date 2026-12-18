@@ -34,6 +34,166 @@ article #churchLabel b{font:bold 20px/1.2 Georgia;overflow-wrap:anywhere}
 #churchLabel a{font-size:13px;text-underline-offset:3px;padding:4px 0}
 @media(max-width:370px){dialog[aria-labelledby="name"] article{padding:10px}footer a{padding:10px;font-size:13px}}
 </style><link rel="stylesheet" href="upload.css">
-<header><svg viewBox="0 0 36 48"><path d="M2 44h32M5 44V21h13v23M3 21l8-14 9 14M11 7V1M8 4h6M18 26h10l6 9H18M32 35v9M9 44v-6a2.5 2.5 0 015 0v6M24 39v2"/><circle cx="11.5" cy="27" r="2.5"/></svg><div><h1>Thüringer Dorfkirchen</h1><div id="subtitle">(Moderne Unart, in der Regel geschlossen)</div><small>274 Orte · 889 Fotos · Fotoarchiv</small></div>
-<input type="search" aria-label="Ort suchen" id="search" placeholder="Ort suchen …"><nav><button class="active" aria-label="Karte" title="Karte" aria-pressed="true" onclick="toggleGrid(false)"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Karte</button><button aria-label="Liste" title="Liste" aria-pressed="false" onclick="toggleGrid(true)"><svg viewBox="0 0 24 24"><path d="M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12"/></svg>Liste</button></nav></header>
-<main><div id="map"></div><div id="grid" hidden></div><div id="empty" hidden>Kein Ort gefunden</div></main><dialog aria-labelledby="name"><button class="close" aria-label="Schließen" onclick="dlg.close()">×</button><img><article><small id="count"></small><h2 id="name"></h2><small id="details"></small><footer><a target="_blank" rel="noopener noreferrer">In Apple Karten</a><button aria-label="Vorheriges Foto" onclick="show(current-1)">‹</button><button aria-label="Nächstes Foto" onclick="show(current+1)">›</button></footer></article></dialog><script src="leaflet.js"></script><script src="app.js?v=profil2"></script></html>
+<style>
+:root{--ink:#193f36;--paper:#fbf7ed;--gold:#ab803e;--edge:#dbd1b9;--side:clamp(335px,30vw,485px);--serif:Georgia,'Times New Roman',serif}
+body{background:var(--paper);color:var(--ink)}
+header{background:#173f35;color:var(--paper);position:relative;z-index:2000;padding:16px 3%;gap:16px;border:0;box-shadow:0 2px 6px #37251140;flex-wrap:nowrap}
+header:after{content:'';position:absolute;inset:auto 0 4px;height:1px;background:#d6b36d75}
+header .engraving{display:block;width:52px;height:62px;color:#ebce91;flex-shrink:0}
+header>svg+div{flex:1}
+header h1{font:normal clamp(25px,2.4vw,39px)/1.1 var(--serif);letter-spacing:-.7px}
+header #subtitle{color:#ead9af;font-size:clamp(13px,1.1vw,17px)}
+nav{background:none;gap:12px;padding:0}
+header nav button{gap:9px;color:#eee9dc;border-radius:0;padding:12px 10px;font:normal 18px var(--serif);border-bottom:2px solid transparent}
+header nav button.active,header nav button:hover{background:none;color:#f8da95;border-color:#deb86f}
+#stats{margin-left:2vw;padding-left:2vw;border-left:1px solid #fff4}
+#stats small{color:#e1daca;font:13px/1.6 system-ui;display:block;max-width:176px}
+main #map{right:var(--side);background:#eee9d6}
+#map .leaflet-tile-pane{filter:grayscale(.52) sepia(.34) saturate(.88) contrast(.9) brightness(1.02)}
+#map .leaflet-tile-container img{outline:1px solid transparent}
+#rose{position:absolute;bottom:48px;left:25px;z-index:2;width:76px;color:#3d4837;pointer-events:none;filter:drop-shadow(0 1px 2px #fff)}
+#map .leaflet-control-scale{margin:0 0 14px 22px}
+#map .leaflet-control-scale-line{background:#fffaf0a6;color:#364535;border-color:#364535}
+#map .leaflet-control-zoom,#map .fit{border-radius:3px!important;margin-right:20px!important}
+#map .leaflet-control-zoom a,#map .fit{background:var(--paper);color:var(--ink)}
+#map .pin{bottom:calc(var(--size) * -.5);width:var(--size);height:var(--size);box-shadow:0 2px 8px #3a291c70;background:var(--paper);padding:3px;border-radius:50%;border:1px solid #927849;transition:scale .18s;transform-origin:left center}
+#map .pin:hover{scale:1.13}
+#map .pin img{height:100%;border-radius:50%;display:block}
+#map .pin:after,#map .dot{display:none}
+#map .pin.pile span,#map .pin strong{position:absolute;top:-7px;right:-9px;min-width:24px;background:var(--ink);border:1.5px solid var(--paper);color:white;line-height:21px;padding:0 5px;border-radius:15px;font:600 12px/21px system-ui}
+#map .pin:not(.pile) span{position:absolute;left:50%;transform:translateX(-50%);top:94%;background:var(--paper);padding:2px 6px;color:var(--ink);max-width:100px;border-radius:2px;font:600 12px var(--serif);box-shadow:0 1px 4px #39270d33}
+#map .pin strong{background:#905634}
+main #findChurchBox{position:absolute;top:20px;left:50%;transform:translateX(calc(-50% - var(--side)/2));width:min(510px,100% - var(--side) - 48px);background:var(--paper);padding:5px 8px 5px 17px;border-radius:5px;box-shadow:0 2px 12px #4e320d30;border:1px solid #b1a380;z-index:3;gap:0}
+#findChurchBox:before{content:'';width:14px;height:14px;border:1.6px solid var(--ink);border-radius:50%}
+#findChurchBox:after{content:'';width:7px;height:1.6px;position:absolute;left:30px;top:calc(50% + 8px);transform:rotate(45deg);background:var(--ink)}
+main #findChurchBox #search,main #churchType{order:0;border:0;border-radius:0;background:transparent;padding:9px 14px;font-size:15px}
+main #churchType{border-left:1px solid var(--edge);max-width:43%;font-size:14px}
+#plate{position:absolute;inset:0 0 0 auto;width:var(--side);background:var(--paper);box-shadow:-4px 0 18px #412d131b;z-index:2;display:flex;flex-direction:column;align-items:center;padding:clamp(16px,4vh,46px) 2.4vw;gap:clamp(14px,3vh,36px);border-left:1px solid #c9bc9c}
+.rubric,#county{display:flex;align-items:center;gap:14px;text-transform:uppercase;letter-spacing:2.6px;font:600 11px/1.5 system-ui;color:#856131;width:100%;justify-content:center}
+.rubric i{height:1px;flex:1;background:#c6ab77;position:relative}
+.rubric i:after{content:'';position:absolute;right:0;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#af8d52}
+.rubric i:last-child{transform:rotate(180deg)}
+#pick{flex:1;min-height:0;width:100%;flex-direction:column;padding:0;gap:clamp(15px,3.4vh,40px);font:17px var(--serif);touch-action:pan-y}
+.frame{width:100%;flex:1;min-height:0;padding:7px;background:#fffef9;border:1px solid #cec3a7;box-shadow:0 4px 11px #57442b21;overflow:hidden}
+.frame img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 40%}
+.caption{display:block;width:100%}
+#town{display:block;font:normal clamp(27px,2.65vw,44px)/1.08 var(--serif);letter-spacing:-.8px;margin:9px 0 5px;overflow-wrap:anywhere}
+#chapel{font:italic 19px/1.25 var(--serif);color:#545e51}
+#county{letter-spacing:1.8px}
+#explore{display:block;font:500 14px system-ui;margin:2.6vh auto 0;background:var(--ink);color:var(--paper);padding:12px 19px;width:fit-content;border-radius:3px}
+#explore span{margin-left:12px}
+#pick:hover #explore{background:#325b4a}
+.flip{width:100%;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--edge);padding-top:2vh}
+.flip button{font:23px var(--serif);border:1px solid #c4b998;border-radius:50%;width:41px;height:41px;padding:0}
+.flip button:enabled:hover{background:#eee6d4}
+.flip button:disabled,footer button:disabled{opacity:.35}
+#position{white-space:pre;font:italic 17px var(--serif);color:#786447}
+main.listing #plate,main.listing #rose,#plate.blank>*{display:none}
+main.listing #findChurchBox{transform:translateX(-50%);width:min(510px,94%)}
+main.listing #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));align-content:start;gap:30px 24px;padding:100px 4% 55px;background:var(--paper)}
+main #grid button:not([hidden]){display:block;position:relative;text-align:center;padding:0 0 14px}
+main #grid img{height:auto;aspect-ratio:4/4.5;border:6px solid white;box-shadow:0 1px 7px #352a1d30;border-radius:0;margin-bottom:12px}
+main #grid em{position:absolute;top:12px;right:12px;background:var(--ink);color:white;border-radius:2px;font-size:11px}
+main #grid b{font:normal 24px var(--serif)}
+main #empty{top:90px}
+dialog[aria-labelledby=name]{background:var(--paper);width:min(94vw,1120px);border-radius:5px}
+dialog[aria-labelledby=name][open]{display:grid;grid-template-columns:58% 42%;height:min(88dvh,800px)}
+dialog[aria-labelledby=name]>img:first-of-type{height:100%;min-height:0;cursor:zoom-in;touch-action:pan-y pinch-zoom;background:#152b25}
+dialog[aria-labelledby=name] article{padding:55px 8% 30px;overflow:auto;align-self:stretch}
+dialog[aria-labelledby=name] h2{font:normal clamp(30px,3vw,48px) var(--serif)}
+article #churchLabel{background:none;padding:14px 0;border-top:1px solid var(--edge)}
+article #churchLabel>span{color:#896734;font-size:11px}
+article #churchLabel b{font:italic 24px/1.2 var(--serif);margin:7px 0}
+#churchLabel dl{gap:12px}
+#churchLabel a{color:#805a25}
+#pager{font:16px var(--serif);white-space:nowrap}
+
+dialog[aria-labelledby=name].full[open]{display:block;height:96dvh;width:98vw;max-height:96dvh}
+dialog.full article{display:none}
+dialog[aria-labelledby=name].full>img:first-of-type{cursor:zoom-out}
+@media(max-width:1100px){
+ header{padding:13px 15px;gap:8px;flex-wrap:nowrap}
+ #stats{display:none}
+ #plate{padding:22px}
+ #rose{width:53px}
+}
+@media(max-width:850px){
+ header .engraving{width:38px;height:50px}
+ header nav button{padding:9px 5px;font-size:0;gap:0}
+ nav{gap:7px}
+ dialog[aria-labelledby=name][open]{display:block;height:auto;max-height:94dvh}
+ dialog[aria-labelledby=name]>img:first-of-type{height:45dvh}
+ dialog[aria-labelledby=name] article{padding:16px 21px}
+}
+@media(max-width:760px),(max-height:565px){
+ :root{--bottom:142px}
+ header{padding:10px 10px 13px;gap:5px}
+ header .engraving{width:31px;height:44px}
+ header h1{font-size:clamp(17px,5.25vw,25px);letter-spacing:-.4px}
+ header #subtitle{font-size:clamp(11px,3.1vw,14px);line-height:1.15}
+ header nav button svg{width:21px;height:21px}
+ main #map{right:0;bottom:var(--bottom)}
+ main #findChurchBox{transform:translateX(-50%);width:94%;top:12px;padding:4px 6px 4px 17px}
+ main #findChurchBox #search{padding:8px 10px;font-size:16px}
+ main #churchType{padding:7px 3px;font-size:13px}
+ #plate{inset:auto 0 0;width:100%;height:var(--bottom);flex-direction:row;border-top:1px solid var(--edge);gap:4px;padding:12px}
+ #pick{height:100%;flex-direction:row;gap:13px;text-align:left;min-width:0}
+ .caption{width:auto;min-width:0;flex:1}
+ .rubric,#position{display:none}
+ .frame{height:100%;width:26vw;max-width:118px;flex:none;padding:4px}
+ #town{font-size:clamp(21px,5.6vw,29px);margin:4px 0}
+ #county{display:block;font-size:9px;letter-spacing:1.2px}
+ #chapel{font-size:15px;display:block}
+ #town,#county,#chapel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #explore{margin:9px 0 0;font-size:12px;padding:0;background:none!important;color:var(--ink)}
+ #explore span{margin-left:3px}
+ .flip{width:auto;flex-direction:column;border:0;padding:0;gap:10px}
+ .flip button{width:36px;height:36px;font-size:19px}
+ #rose{bottom:calc(var(--bottom) + 35px);width:45px;left:15px}
+ #map .fit{margin-right:12px!important}
+ main.listing #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:78px 12px 32px}
+ main #grid b{font-size:19px}
+ main #grid button small{font-size:12px;font-weight:400}
+}
+@media(max-width:380px){header .engraving{display:none}header nav{gap:3px}}
+@media(max-height:565px){:root{--bottom:0px}#plate,#rose{display:none}header #subtitle{display:block;font-size:12px}header{padding:4px 12px 7px}main #findChurchBox{max-width:410px}}
+#stats small{white-space:pre;max-width:none;line-height:1.75;color:#efe7d4}
+#rose{top:26px;left:auto;right:calc(var(--side) + 22px);width:63px}
+#map .pin:not(.pile) strong{display:none}
+#map .pin.pile span{background:#19483c}
+#map .pin.selected{outline:3px solid #b78437;outline-offset:2px}
+#map .leaflet-tile-pane{filter:grayscale(.4) sepia(.32) saturate(.9) contrast(.94) brightness(1.015)}
+#map .leaflet-control-attribution{background:#fcf8ecdc}
+#map .leaflet-control-attribution a{color:var(--ink)}
+#strip{display:flex;gap:7px;overflow:auto;padding:6px 0;margin:20px 0 0;scrollbar-width:thin}
+#strip button{padding:3px;border-radius:1px;border:1px solid transparent;flex-shrink:0}
+#strip img{width:53px;height:63px;object-fit:cover}
+#strip button.selected{border-color:var(--gold)}
+dialog[aria-labelledby=name] footer a{background:var(--ink);border-radius:3px}
+dialog[aria-labelledby=name] footer button{background:transparent;border:1px solid var(--edge)}
+dialog[aria-labelledby=name] .close{color:var(--ink);background:var(--paper);z-index:2}
+dialog[aria-labelledby=name] article{scrollbar-width:thin}
+dialog[aria-labelledby=name] .close:focus:not(:focus-visible){outline:none}
+@media(min-width:851px){dialog[aria-labelledby=name][open]{grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-rows:minmax(0,1fr)}}
+@media(max-width:1050px){#rose{width:48px;top:auto;bottom:135px;right:calc(var(--side) + 16px)}}
+@media(max-width:760px){#rose{top:auto;right:auto;left:13px;bottom:calc(var(--bottom) + 41px);width:42px}
+ #strip{margin:12px 0 0}#strip img{width:43px;height:48px}
+ dialog[aria-labelledby=name] footer a{padding:12px 9px;font-size:13px}
+ dialog[aria-labelledby=name] footer button{height:36px;width:36px}
+ dialog[aria-labelledby=name] article{padding:12px 16px}
+}
+@media(max-width:760px) and (max-height:690px){#rose{display:none}}
+@media(min-width:761px) and (max-width:950px) and (min-height:960px){.frame{max-height:48vh}#pick{justify-content:center}}
+@media(min-width:1051px) and (max-width:1140px){#rose{width:44px;top:24px}}
+#strip:empty{display:none}
+</style><header><svg viewBox="0 0 66 74" aria-hidden="true" class="engraving"><g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M2 68h62M6 65h54M12 65V31h20v34M9 31h26l-5-5c0-6-8-7-8-16 0 9-8 10-8 16zM22 1v10m-4-7h8M12 34h20M32 40h16l14 14H32m25 0v11M12 46h20M17 65v-9q5-11 10 0v9m-7 0v-8q2-6 4 0v8M38 63v-5q2-5 4 0v5m6 0v-5q2-5 4 0v5M9 65l3-17m-3 7-5-3 4 7m49-2 6-5M4 71h18m4 0h8m7 0h16"/><circle cx="22" cy="40" r="4"/><path d="M22 37v3l2 1m-2-26-5 12h10L22 15v11M34 42l10 10m-6-10 10 10m-6-10 10 10m-6-10 10 10M32 46l6 6M16 36v8m12-8v8m2 5v13m-16-13v13" stroke-width=".95"/></g></svg>
+<div><h1>Thüringer Dorfkirchen</h1><div id="subtitle">(Moderne Unart, in der Regel geschlossen)</div><small>274 Orte · 889 Fotos · Fotoarchiv</small></div>
+<input type="search" aria-label="Ort suchen" id="search" placeholder="Ort suchen …"><nav><button class="active" aria-label="Karte" title="Karte" aria-pressed="true" onclick="toggleGrid(false)"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Karte</button><button aria-label="Bildband" title="Bildband" aria-pressed="false" onclick="toggleGrid(true)"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>Bildband</button></nav><div id="stats"></div></header>
+<main><aside id="plate">
+ <div class="rubric"><i></i>Aus dem Bildband<i></i></div>
+ <button id="pick" aria-label="Fotoalbum öffnen"><span class="frame"><img alt="" id="coverPhoto"></span>
+ <span class="caption"><span id="county"></span><b id="town"></b><span id="chapel"></span><span id="explore">Kirche entdecken <span>⟶</span></span></span></button>
+ <div class="flip"><button aria-label="Vorige Kirche">←</button><span id="position"></span><button aria-label="Nächste Kirche">→</button></div>
+</aside>
+<div id="rose" aria-hidden="true"><svg viewBox="-50 -61 100 111"><text y="-47" text-anchor="middle" fill="currentColor" font-family="Georgia" font-size="15">N</text><g stroke="currentColor" fill="none"><circle r="31"/><circle r="34" stroke-dasharray="1 3.45" stroke-width="4"/><path d="M-21 -21L21 21M-21 21L21 -21"/><g id="north"><path d="M-6 0L0 -43 6 0Z" fill="#fcf5df"/><path d="M0 0V-43L6 0Z" fill="currentColor"/></g><use href="#north" transform="rotate(90)"/><use href="#north" transform="rotate(180)"/><use href="#north" transform="rotate(270)"/><circle r="4" fill="#bd9149"/></g></svg></div>
+<div id="map"></div><div id="grid" hidden></div><div id="empty" hidden>Kein Ort gefunden</div></main><dialog aria-labelledby="name"><button class="close" aria-label="Schließen" onclick="dlg.close()">×</button><img><article><small hidden id="count"></small><h2 id="name"></h2><small hidden id="details"></small><footer><a target="_blank" rel="noopener noreferrer">In Apple Karten</a><button aria-label="Vorheriges Foto" onclick="show(current-1)">‹</button><button aria-label="Nächstes Foto" onclick="show(current+1)">›</button></footer></article></dialog><script src="leaflet.js"></script><script src="kreise.js?v=1"></script><script src="app.js?v=atlas1"></script></html>
