@@ -50,7 +50,20 @@ function filterSite(d,term){
  return (!typeFilter.value||typeFilter.value===m.kind)&&term.split(/\s+/).every(t=>words.includes(t))
 }
 
-function toggleGrid(on){if(!on&&!grid.hidden)fit();grid.hidden=!on;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===+on))}
+function toggleGrid(on){
+ grid.hidden=!on
+ $('map').inert=on
+ $('map').parentElement.classList.toggle('listing',on)
+ document.querySelectorAll('nav button').forEach((b,i)=>{
+  b.classList.toggle('active',i===+on)
+  b.setAttribute('aria-pressed',String(i===+on))
+ })
+ if(on)filterRows(visible)
+}
+function filterRows(items){
+ const allowed=new Set(items.map(a=>a[0]))
+ for(const row of grid.children)row.hidden=!allowed.has(+row.dataset.index)
+}
 function show(i){
 current=i=(i+photos.length)%photos.length
 titleDetails(photos[i])
@@ -81,18 +94,30 @@ function render(){
    names[i]=d.name
    if(!groups.has(d.group))groups.set(d.group,[])
    groups.get(d.group).push(i)
-   const card=document.createElement('button')
-   card.innerHTML='<img loading="lazy" alt=""><b></b><small></small>'
-   card.firstChild.src='img/'+d.id+'-small.webp'
-   card.querySelector('b').textContent=d.name
-   card.lastChild.textContent=[siteInfo(d).title,siteInfo(d).code,d.date.slice(0,10).split(':').reverse().join('.')].filter(Boolean).join(' · ')
-   card.onclick=()=>show(i)
-   grid.append(card)
  })
  availableTypes()
  document.querySelector('header small').textContent=groups.size+' Orte · '+photos.length+' Fotos · Fotoarchiv'
  for(const a of groups.values())a.sort((i,j)=>Number(!!photos[j].cover)-Number(!!photos[i].cover))
+ const sorted=[...groups.values()].sort((a,b)=>names[a[0]].localeCompare(names[b[0]],'de'))
+ for(const a of sorted){
+   const i=a[0],d=photos[i],info=siteInfo(d)
+   const card=document.createElement('button')
+   card.dataset.index=i
+   card.innerHTML='<img loading="lazy" alt=""><span><b></b><small></small></span><em></em>'
+   card.firstChild.src='img/'+d.id+'-small.webp'
+   card.querySelector('b').textContent=d.name
+   card.querySelector('small').textContent=[info.title,info.code].filter(Boolean).join(' · ')
+   card.lastChild.textContent=a.length+(a.length===1?' Foto':' Fotos')
+   card.onclick=()=>openAlbum(a)
+   grid.append(card)
+ }
  fit()
+}
+function openAlbum(a){
+ album=null
+ show(a[0])
+ album=a
+ $('count').textContent='FOTO 1 / '+a.length+' · '+photos[a[0]].file
 }
 let album=null
 const originalShow=show
@@ -112,8 +137,8 @@ function fit(){
  map.invalidateSize({pan:false})
  const term=normal(search.value.trim())
  visible=Array.from(groups.values()).filter(a=>filterSite(photos[a[0]],term))
- const allowed=new Set(visible.flat())
- Array.from(grid.children).forEach((el,i)=>el.hidden=!allowed.has(i))
+ filterRows(visible)
+ grid.scrollTop=0
  $('empty').hidden=!!visible.length
  if(visible.length){
   const narrow=map.getSize().x<600
@@ -155,14 +180,12 @@ function draw(){
    if(many){
     if(map.getZoom()>=18){
      toggleGrid(true)
-     const subset=new Set(items.flat())
-     Array.from(grid.children).forEach((el,i)=>el.hidden=!subset.has(i))
+     filterRows(items)
      grid.scrollTop=0
     }else map.setView(map.layerPointToLatLng(at),Math.min(18,map.getZoom()+1.6),{animate:false})
     return
    }
-   show(first)
-   if(a.length>1){album=a;$('count').textContent='FOTO 1 / '+a.length+' · '+photos[first].file}
+   openAlbum(a)
   }
   markers.push(L.marker(map.layerPointToLatLng(at),{keyboard:false,icon:L.divIcon({className:'',iconSize:[w,0],iconAnchor:[w/2,0],html:box})}).addTo(map))
  }
