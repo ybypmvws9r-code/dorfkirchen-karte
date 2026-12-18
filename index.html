@@ -196,4 +196,136 @@ dialog[aria-labelledby=name] .close:focus:not(:focus-visible){outline:none}
  <div class="flip"><button aria-label="Vorige Kirche">←</button><span id="position"></span><button aria-label="Nächste Kirche">→</button></div>
 </aside>
 <div id="rose" aria-hidden="true"><svg viewBox="-50 -61 100 111"><text y="-47" text-anchor="middle" fill="currentColor" font-family="Georgia" font-size="15">N</text><g stroke="currentColor" fill="none"><circle r="31"/><circle r="34" stroke-dasharray="1 3.45" stroke-width="4"/><path d="M-21 -21L21 21M-21 21L21 -21"/><g id="north"><path d="M-6 0L0 -43 6 0Z" fill="#fcf5df"/><path d="M0 0V-43L6 0Z" fill="currentColor"/></g><use href="#north" transform="rotate(90)"/><use href="#north" transform="rotate(180)"/><use href="#north" transform="rotate(270)"/><circle r="4" fill="#bd9149"/></g></svg></div>
-<div id="map"></div><div id="grid" hidden></div><div id="empty" hidden>Kein Ort gefunden</div></main><dialog aria-labelledby="name"><button class="close" aria-label="Schließen" onclick="dlg.close()">×</button><img><article><small hidden id="count"></small><h2 id="name"></h2><small hidden id="details"></small><footer><a target="_blank" rel="noopener noreferrer">In Apple Karten</a><button aria-label="Vorheriges Foto" onclick="show(current-1)">‹</button><button aria-label="Nächstes Foto" onclick="show(current+1)">›</button></footer></article></dialog><script src="leaflet.js"></script><script src="kreise.js?v=1"></script><script src="app.js?v=atlas1"></script></html>
+<div id="map"></div><div id="grid" hidden></div><div id="empty" hidden>Kein Ort gefunden</div></main><dialog aria-labelledby="name"><button class="close" aria-label="Schließen" onclick="dlg.close()">×</button><img><article><small hidden id="count"></small><h2 id="name"></h2><small hidden id="details"></small><footer><a target="_blank" rel="noopener noreferrer">In Apple Karten</a><button aria-label="Vorheriges Foto" onclick="show(current-1)">‹</button><button aria-label="Nächstes Foto" onclick="show(current+1)">›</button></footer></article></dialog><script src="leaflet.js"></script><script src="kreise.js?v=1"></script><script src="app.js?v=atlas1"></script><style>
+#ribbon{position:absolute;z-index:4;top:0;left:2.1%;display:block;filter:drop-shadow(0 4px 4px #47301f4a)}
+#ribbon button{position:relative;display:flex;flex-direction:column;gap:7px;background:linear-gradient(90deg,#7c2d20,#a33b2a 12%,#923123 84%,#722316);font:italic 16px Georgia;color:#fff4d8;width:84px;border-radius:0;padding:13px 0 29px;clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);transition:padding .24s}
+#ribbon button:before{content:'';position:absolute;inset:0 5px 16%;border-inline:1px dashed #e6b66e88}
+#ribbon button:hover,#ribbon button:focus-visible{padding-top:20px}
+#ribbon .volume{width:37px;box-shadow:2px 2px #e8d5af,3px 4px 6px #270c08a8;transform:rotate(-6deg)}
+#origin{width:min(930px,94vw);max-height:93dvh;padding:0;border:1px solid #e6d9bb;border-radius:5px;overflow:auto;color:var(--ink);background:var(--paper);box-shadow:0 30px 90px #1711096b;overscroll-behavior:contain}
+#origin::backdrop{background:#0b211ede;backdrop-filter:blur(5px)}
+#origin[open]{animation:unfold .38s ease-out}
+@keyframes unfold{from{opacity:.3;transform:translateY(12px) scale(.97)}}
+#origin .spread{display:grid;grid-template-columns:47% 53%;min-height:min(570px,87dvh)}
+#origin .close{background:var(--paper);box-shadow:0 0 0 1px #90713b44;z-index:3}
+#binding{position:relative;display:grid;place-items:center;isolation:isolate;padding:62px 0;background:repeating-linear-gradient(45deg,#f8ebbb07 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#130e040e 0 1px,transparent 1px 3px),radial-gradient(ellipse at 30% 20%,#326155,#15392f 78%,#0d2b24);box-shadow:inset -12px 0 20px -8px #081c16ad}
+#binding:before,#binding:after{content:'';position:absolute;inset:16px;border:1px solid #dcbf84a6;pointer-events:none}
+#binding:after{inset:20px;border-color:#dcbf8454}
+.volume{display:block;width:100%;position:relative;line-height:0;border-radius:2% 1% 1% 2%;background:#922d1d}
+.volume img,.volume svg{width:100%;height:auto;display:block;border-radius:inherit}
+.volume img[hidden],.volume svg[hidden]{display:none}
+.volume:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#160b00a1,#fff5 1%,#fff0 2%,#20090047 3.2%,#fff2 4.1%,transparent 7%,transparent 94%,#0001);border-radius:inherit}
+#jacket{display:block;position:relative;z-index:1;width:70%;padding:0;border-radius:1%;transform:perspective(1000px) rotateY(-11deg) rotateZ(-6deg);transition:transform .4s;cursor:zoom-in;box-shadow:1px 1px #d4b989,3px 2px #f4e3ba,4px 3px #bc9e70,6px 4px #f7e9c9,7px 5px #b59265,9px 6px #f1e2c1,11px 8px #80362a,16px 21px 17px #091c16ad,22px 32px 38px #091b16a3}
+#jacket:hover{transform:perspective(1000px) rotateY(-5deg) rotateZ(-3deg) translateY(-4px)}
+#jacket:before{content:'';position:absolute;bottom:-10%;right:13%;height:13%;width:7%;background:linear-gradient(90deg,#853524,#c4462d,#7e281f);clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%)}
+#foreword{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:56px 10% 42px;box-shadow:inset 14px 0 24px -16px #74471966;background:linear-gradient(90deg,#b78c5021,transparent 8%)}
+#foreword .rubric{color:#95642b;width:100%;gap:12px}
+#foreword h2{font:400 clamp(35px,4.4vw,55px)/1.02 Georgia;letter-spacing:-1.6px;margin:26px 0 18px}
+#foreword h2 i{color:#943b29}
+#foreword p{font:18px/1.49 Georgia;color:#36453a;margin:0 0 15px}
+#foreword p:first-of-type:first-letter{float:left;font:54px/.85 Georgia;color:#9e3a25;margin:6px 6px 0 0}
+#browseBook{margin:10px 0 0;background:var(--ink);color:var(--paper);padding:14px 22px;border-radius:3px;gap:18px}
+#browseBook span{font-size:20px;line-height:1}
+#origin.enlarged #foreword,#origin.enlarged #binding:before,#origin.enlarged #binding:after,#origin.enlarged #jacket:before{display:none}
+#origin.enlarged{width:fit-content}
+#origin.enlarged .spread{display:block;min-height:0}
+#origin.enlarged #binding{padding:0}
+#origin.enlarged #jacket{width:min(92vw,65dvh);transform:none;box-shadow:none;cursor:zoom-out}
+@media(min-width:761px) and (max-width:1180px){main:not(.listing) #findChurchBox{left:100px;transform:none;width:min(470px,100% - var(--side) - 125px)}#ribbon button{width:70px}#rose{display:none}}
+@media(max-width:760px),(max-height:565px){
+ #ribbon{left:10px}
+ #ribbon button{width:52px;padding:8px 0 16px;font-size:12px;gap:4px}
+ #ribbon button:before{inset-inline:3px}
+ #ribbon .volume{width:27px}
+ main #findChurchBox,main.listing #findChurchBox{transform:none;left:72px;width:calc(100% - 83px)}
+ main #findChurchBox #search{padding-right:3px}
+ main #findChurchBox #churchType{max-width:41%}
+ main.listing #grid{padding-top:94px}
+}
+@media(max-width:660px){
+ #origin .spread{grid-template-columns:1fr}
+ #binding{padding:30px 0}
+ #jacket{width:min(42vw,25dvh)}
+ #binding:before{inset:9px}#binding:after{inset:12px}
+ #foreword{padding:24px 7%;box-shadow:inset 0 7px 16px -12px #64350466}
+ #foreword h2{font-size:36px;margin:15px 0 12px}
+ #foreword h2 br{display:none}
+ #foreword p{font-size:16px;line-height:1.4;margin-bottom:9px}
+ #foreword p:first-of-type:first-letter{font-size:45px}
+ #browseBook{padding:12px 16px}
+}
+@media(prefers-reduced-motion:reduce){#origin[open]{animation:none}#jacket,#ribbon button{transition:none}}
+</style>
+<dialog id="origin" aria-labelledby="originTitle">
+<button class="close" aria-label="Vorwort schließen" onclick="this.parentNode.close()">×</button>
+<div class="spread">
+<div id="binding"><button id="jacket" aria-label="Buchumschlag vergrößern"><span class="volume"><svg viewBox="0 0 360 500" xmlns="http://www.w3.org/2000/svg" aria-label="Illustration zum Buch Dorfkirchen in Thüringen">
+<defs>
+<pattern id="rooflines" patternUnits="userSpaceOnUse" width="9" height="6"><path d="M0 0H9M4 0V6" fill="none" stroke="#481f19" opacity=".55"/></pattern>
+<pattern id="stonewall" patternUnits="userSpaceOnUse" width="27" height="17"><path d="M0 1H27M0 9H27M3 1V9M17 1V9M9 9V17M21 9V17" stroke="#3d3228" opacity=".37" fill="none"/></pattern>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M0 5L5 0" stroke="#19372e" opacity=".6"/></pattern>
+<g id="tree"><path d="M0 0C-12-4-29-28-14-36Q-21-60-8-62Q0-95 11-68Q27-52 17-44Q35-22 0 0" fill="#365744"/><path d="M-1 0L0-69M0-15L14-39M0-36L-10-49M1-36L9-57M0-16L-15-28" stroke="#b09b5f" stroke-width="1.5" fill="none"/></g>
+</defs>
+<path fill="#bfdbd4" d="M0 0H360V500H0Z"/>
+<circle cx="268" cy="69" r="36" fill="#ffefc3"/>
+<path fill="#fff3cd" d="M0 49Q30 24 48 47Q60 36 85 57H0M216 81Q243 65 270 78Q298 49 324 74Q343 68 360 79V85H218"/>
+<path fill="#6c8c75" d="M0 134Q62 155 108 125T219 105Q317 72 360 91V300H0"/>
+<path fill="#9ba170" d="M0 151Q85 167 215 127T360 107V239H0"/>
+<path fill="#d2bd7a" d="M0 191L360 118V272H0"/>
+<path fill="url(#hatch)" d="M0 155L360 93V112L0 190M0 226L360 138V152L0 245"/>
+<g stroke="#3e3426" stroke-width="2">
+<path fill="#9d8c6b" d="M122 247V115L187 104L220 115V258Z"/>
+<path fill="#d8c298" d="M187 104L220 115V227H187Z"/>
+<path fill="url(#stonewall)" d="M122 247V115L187 104L220 115V258Z"/>
+<path fill="#913f2d" d="M116 117L154 55L188 47L225 117L188 106Z"/>
+<path fill="#bf6241" d="M188 47L225 117L188 106Z"/>
+<path fill="url(#rooflines)" d="M116 117L154 55L188 47L225 117L188 106Z"/>
+<path fill="#342e22" d="M151 132v-8q2-6 4 0v8zm8-1v-8q2-6 4 0v8zm39 0v-8q2-6 4 0v8zm8 1v-8q2-6 4 0v8zM164 81l9-10-3 10z"/>
+<path fill="#e1cfa0" d="M189 255V190L284 141L317 186V264Z"/>
+<path fill="#ab9673" d="M189 255V190L286 181V264Z"/>
+<path fill="url(#stonewall)" d="M189 255V190L284 141L317 186V264Z"/>
+<path fill="#90432e" d="M181 191L211 144L285 139L318 183L289 182Z"/>
+<path fill="url(#rooflines)" d="M181 191L211 144L285 139L318 183L289 182Z"/>
+<path fill="#342e22" d="M141 247v-26q10-19 20 0v28zM203 220v-15q4-11 8 0v15zm40 0v-15q4-11 8 0v15zm53 0v-15q4-11 8 0v15z"/>
+</g>
+<path fill="#73844d" d="M0 236L360 251V410H0"/>
+<use href="#tree" transform="translate(31 264) scale(2.4)"/><use href="#tree" transform="translate(78 263) scale(1.6)"/><use href="#tree" transform="translate(348 260) scale(1.7)"/>
+<path fill="#d6b975" d="M172 398Q293 327 284 309Q276 286 309 236L318 238Q287 296 302 321L265 397"/>
+<path fill="#264936" d="M0 276L107 256L293 263L287 279L0 350M360 270L302 302L290 398H360"/>
+<use href="#tree" transform="translate(232 278) scale(1.45)"/><use href="#tree" transform="translate(110 276) scale(.8)"/>
+<path fill="url(#hatch)" d="M0 260H279V390H0"/>
+<g stroke="#e9dcb6" stroke-width="5"><path d="M87 265v-28m-8 9h16m58 14v-20m-7 6h14m-30 25v-20m-7 7h14m44 16v-24m-8 8h16"/></g>
+<path fill="#b63121" stroke="#f8e9be" stroke-width="5" d="M0 391H360V500H0Z"/>
+<g fill="#fff2d1" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="bold" letter-spacing="-2"><text x="180" y="437">Dorfkirchen</text><text x="180" y="480">in Thüringen</text></g>
+</svg>
+</span></button></div>
+<div id="foreword">
+<div class="rubric"><i></i>Vorwort<i></i></div>
+<h2 id="originTitle">Vom Buch <br><i>zur Karte</i></h2>
+<p>Am Anfang stand ein Buch. »Dorfkirchen in Thüringen« brachte mich auf die Idee, die Kirchen in den Dörfern selbst zu fotografieren.</p>
+<p>Meist gehe ich einmal um die Kirche herum. Ist die Tür verschlossen, versuche ich, durch ein Fenster einen Blick ins Innere zu werfen.</p>
+<p>So wächst diese Karte, Dorf für Dorf.</p>
+<button id="browseBook">Im Bildband blättern <span>⟶</span></button>
+</div>
+</div>
+</dialog>
+<script>;(()=>{
+const book=$('origin'),jacket=$('jacket')
+const ribbon=document.createElement('div')
+ribbon.id='ribbon'
+ribbon.innerHTML='<button aria-label="Vorwort – Das Buch zur Karte" title="Das Buch zur Karte"><span class="volume"></span>Vorwort</button>'
+document.querySelector('main').append(ribbon)
+
+const miniature=jacket.querySelector('svg').cloneNode(true)
+miniature.innerHTML=miniature.innerHTML.replaceAll('id="','id="mini-').replaceAll('#tree','#mini-tree').replaceAll('url(#','url(#mini-')
+ribbon.querySelector('.volume').append(miniature)
+ribbon.firstChild.onclick=()=>{book.showModal();book.scrollTop=0}
+$('browseBook').onclick=()=>{book.close();search.value='';typeFilter.value='';fit();toggleGrid(true);grid.scrollTop=0}
+function enlarge(on){
+ book.classList.toggle('enlarged',on)
+ jacket.setAttribute('aria-label',on?'Zum Vorwort':'Buchumschlag vergrößern')
+ book.scrollTop=0
+}
+jacket.onclick=()=>enlarge(!book.classList.contains('enlarged'))
+book.onclose=()=>enlarge(false)
+})()</script></html>
