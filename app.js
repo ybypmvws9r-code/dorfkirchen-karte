@@ -274,6 +274,7 @@ $('pick').onclick=()=>openAlbum(pages[n])
 function swipe(el,move){
  let start
  el.addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true})
+ el.addEventListener('touchcancel',()=>start=null)
  el.addEventListener('touchend',e=>{
   if(!start)return
   const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
@@ -286,14 +287,26 @@ const photo=dlg.querySelector('img')
 photo.title='Foto vergrößern oder verkleinern'
 swipe(photo,v=>show(current+v))
 photo.addEventListener('click',()=>dlg.classList.toggle('full'))
-dlg.addEventListener('close',()=>dlg.classList.remove('full'))
+dlg.addEventListener('close',()=>{dlg.classList.remove('full');series=null})
 const foot=dlg.querySelector('footer')
 const pager=document.createElement('span')
 pager.id='pager'
 foot.querySelector('button').after(pager)
 const strip=document.createElement('div')
 strip.id='strip'
-foot.after(strip)
+const reader=document.createElement('div'),frame=document.createElement('div')
+reader.id='reader'
+frame.id='frame'
+photo.before(reader)
+reader.append(frame,strip)
+frame.append(photo,...foot.querySelectorAll('button,span'))
+pager.setAttribute('aria-live','polite')
+const google=document.createElement('a')
+google.target='_blank'
+google.rel='noopener noreferrer'
+google.textContent='Google Maps'
+foot.querySelector('a').textContent='Apple Karten'
+foot.append(google)
 let series
 window.bookPage=i=>{
  const a=groups.get(photos[i].group)
@@ -320,7 +333,8 @@ window.bookPage=i=>{
   if(a[j]===i)requestAnimationFrame(()=>strip.scrollLeft=el.offsetLeft-strip.offsetLeft-strip.clientWidth/2+el.clientWidth/2)
  })
  pager.textContent=a.indexOf(i)+1+' / '+a.length
- foot.querySelectorAll('button').forEach(b=>b.disabled=a.length===1)
+ frame.classList.toggle('solo',a.length===1)
+ google.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(photos[i].p.join(','))
 }
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map)
 const boundaries=L.layerGroup()
