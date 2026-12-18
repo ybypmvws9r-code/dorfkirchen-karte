@@ -330,6 +330,7 @@ window.bookPage=i=>{
  }
  Array.from(strip.children).forEach((el,j)=>{
   el.classList.toggle('selected',a[j]===i)
+  el.setAttribute('aria-current',String(a[j]===i))
   if(a[j]===i)requestAnimationFrame(()=>strip.scrollLeft=el.offsetLeft-strip.offsetLeft-strip.clientWidth/2+el.clientWidth/2)
  })
  pager.textContent=a.indexOf(i)+1+' / '+a.length
